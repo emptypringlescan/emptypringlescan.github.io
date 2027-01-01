@@ -1,8 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import { problems } from '../data/problems';
 ---
-<Base title="Less Serious Stuff" description="Misc projects and experiments by Jmqkpmv.">
+<Base title="Less Serious Stuff" description="Misc projects by Jmqkpmv.">
   <h1>Less Serious Stuff</h1>
-  <p class="lede">A home for side projects, experiments and things made for no good reason.</p>
-  <p class="muted">Nothing here yet.</p>
+  <p class="lede">A place for miscellaneous side quests.</p>
+
+  <h2>Problems I've set</h2>
+  {problems.length === 0 ? <p class="muted">Nothing here yet.</p> : (
+    <ul class="links">
+      {problems.map(({ title, url, source }) => (
+        <li><a href={url}>{title}</a>{source && <span class="muted"> · {source}</span>}</li>
+      ))}
+    </ul>
+  )}
 </Base>

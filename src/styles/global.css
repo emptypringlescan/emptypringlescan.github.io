@@ -54,6 +54,10 @@ a:hover { text-decoration-thickness: 2px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1.5rem 2rem; }
 .site-footer a { color: inherit; }
 
+/* Simple list of links */
+.links { list-style: none; margin: 0; padding: 0; }
+.links li { padding-block: 0.25rem; }
+
 /* Post list */
 .posts { list-style: none; margin: 0; padding: 0; }
 .posts li { border-top: 1px solid var(--line); }
