@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/nunito';
+import '@fontsource-variable/nunito/wght-italic.css';
+import '../styles/global.css';
+import { SITE, link } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+const { title, description = SITE.description, type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const nav = [
+  { href: link('about/'), label: 'About' },
+  { href: link('blog/'), label: 'Blog' },
+  { href: link('less-serious-stuff/'), label: 'Less Serious Stuff' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href={link('rss.xml')} />
+    <meta name="theme-color" content="#fff8e7" />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-name" href={link('/')}>{SITE.name}</a>
+        <nav aria-label="Main">
+          {nav.map(({ href, label }) => (
+            <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+        <a href={link('rss.xml')}>RSS</a>
+      </div>
+    </footer>
+  </body>
+</html>

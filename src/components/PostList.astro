@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, link } from '../lib/site';
+
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props;
+---
+{posts.length === 0 ? <p class="muted">No posts yet.</p> : (
+  <ul class="posts">
+    {posts.map(({ id, data }) => (
+      <li>
+        <a href={link(`blog/${id}/`)}>
+          <span class="title">{data.title}{data.draft && ' (draft)'}</span>
+          <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+          <span class="desc">{data.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

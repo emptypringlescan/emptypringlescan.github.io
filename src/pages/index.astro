@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, link } from '../lib/site';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base>
+  <h1>Hi, I'm Jmqkpmv.</h1>
+  <p class="lede">
+    Filler intro: one or two sentences on who you are and what you're into.
+    There's more on the <a href={link('about/')}>about page</a>.
+  </p>
+
+  <h2>Latest posts</h2>
+  <PostList posts={posts} />
+  <p style="margin-top: 1.25rem"><a href={link('blog/')}>All posts</a></p>
+</Base>
