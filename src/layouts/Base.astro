@@ -2,6 +2,7 @@
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/nunito/wght-italic.css';
 import '../styles/global.css';
+import Starfield from '../components/Starfield.astro';
 import { SITE, link } from '../lib/site';
 
 interface Props {
@@ -36,6 +37,7 @@ const nav = [
     <meta property="og:url" content={canonical} />
   </head>
   <body>
+    <Starfield />
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">

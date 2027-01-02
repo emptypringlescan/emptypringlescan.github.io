@@ -58,6 +58,22 @@ a:hover { text-decoration-thickness: 2px; }
 .links { list-style: none; margin: 0; padding: 0; }
 .links li { padding-block: 0.25rem; }
 
+/* Problems with a dropdown description */
+.problems { list-style: none; margin: 0; padding: 0; }
+.problems li { position: relative; border-top: 1px solid var(--line); }
+.problems li:last-child { border-bottom: 1px solid var(--line); }
+.problems .heading { padding: 0.9rem 3.25rem 0.9rem 0; }
+.problems .heading a { font-weight: 700; }
+.problems .heading span { display: block; font-size: 0.95rem; }
+.problems summary {
+  position: absolute; top: 0.9rem; right: 0; display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--muted); cursor: pointer; list-style: none;
+}
+.problems summary::-webkit-details-marker { display: none; }
+.problems summary:hover { background: var(--line); color: var(--ink); }
+.problems details[open] summary svg { transform: rotate(180deg); }
+.problems .description { margin: 0; padding-bottom: 1.1rem; white-space: pre-line; }
+
 /* Post list */
 .posts { list-style: none; margin: 0; padding: 0; }
 .posts li { border-top: 1px solid var(--line); }

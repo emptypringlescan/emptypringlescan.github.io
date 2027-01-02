@@ -6,11 +6,22 @@ import { problems } from '../data/problems';
   <h1>Less Serious Stuff</h1>
   <p class="lede">A place for miscellaneous side quests.</p>
 
-  <h2>Problems I've set</h2>
+  <h2>Some problems I've set</h2>
   {problems.length === 0 ? <p class="muted">Nothing here yet.</p> : (
-    <ul class="links">
-      {problems.map(({ title, url, source }) => (
-        <li><a href={url}>{title}</a>{source && <span class="muted"> · {source}</span>}</li>
+    <ul class="problems">
+      {problems.map(({ title, url, source, description }) => (
+        <li>
+          <div class="heading">
+            <a href={url}>{title}</a>
+            {source && <span class="muted">{source}</span>}
+          </div>
+          <details>
+            <summary aria-label={`Description of ${title}`}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <p class:list={['description', { muted: !description }]}>{description || 'No description yet.'}</p>
+          </details>
+        </li>
       ))}
     </ul>
   )}

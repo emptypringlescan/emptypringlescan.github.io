@@ -1,0 +1,170 @@
+---
+// Decorative background: real stars and constellation lines, drifting slowly.
+// Data: src/data/sky.json (licence in public/licenses/sky-data.txt).
+---
+<canvas class="starfield" aria-hidden="true"></canvas>
+
+<script>
+  import sky from '../data/sky.json';
+
+  // Things to tweak
+  const MINUTES_PER_TURN = 20; // time for the whole sky to drift past
+  const PIXELS_PER_DEGREE = 5; // zoom: lower shows more sky
+  const CENTRE_DECLINATION = 15; // degrees north of the celestial equator
+  const COLOUR = '75, 63, 148';
+  const STAR_OPACITY = 0.5;
+  const LINE_OPACITY = 0.2;
+  const FAINTEST_STAR = 4; // magnitude: lower hides more of the loose stars, 5 shows them all
+  // Constellations to draw, by their standard abbreviations. sky.json has all 88.
+  const CONSTELLATIONS = [
+    'Ori', // Orion
+    'CMa', // Canis Major
+    'Tau', // Taurus
+    'Gem', // Gemini
+    'Aur', // Auriga
+    'Leo', // Leo
+    'UMa', // Ursa Major
+    'Boo', // Boötes
+    'Vir', // Virgo
+    'Cru', // Crux, the Southern Cross
+    'Sco', // Scorpius
+    'Sgr', // Sagittarius
+    'Aql', // Aquila
+    'Lyr', // Lyra
+    'Cyg', // Cygnus
+    'Peg', // Pegasus
+    'Cas', // Cassiopeia
+    'And', // Andromeda
+  ];
+
+  const RAD = Math.PI / 180;
+  const canvas = document.querySelector<HTMLCanvasElement>('.starfield')!;
+  const ctx = canvas.getContext('2d')!;
+  const stillness = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // sky.stars is [right ascension, declination, magnitude, ...], brightest first.
+  const count = sky.stars.length / 3;
+  const stars = Array.from({ length: count }, (_, i) => {
+    const [ra, dec, mag] = sky.stars.slice(i * 3, i * 3 + 3);
+    return {
+      ra: ra * RAD,
+      sin: Math.sin(dec * RAD),
+      cos: Math.cos(dec * RAD),
+      radius: Math.max(1.5, 2.7 - 0.42 * mag),
+      opacity: STAR_OPACITY * Math.min(1, Math.max(0.45, 1.15 - 0.14 * mag)),
+    };
+  });
+  const figures: Record<string, number[][]> = sky.constellations;
+  const lines = CONSTELLATIONS.flatMap((name) => figures[name] ?? []);
+  const inFigure = new Set(lines.flat());
+  const shown = stars.map((_, i) => inFigure.has(i) || sky.stars[i * 3 + 2] <= FAINTEST_STAR);
+
+  const xs = new Float32Array(count);
+  const ys = new Float32Array(count);
+  const inFront = new Uint8Array(count);
+
+  let width = 0;
+  let height = 0;
+
+  function resize() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    // Based on the clock, so the sky doesn't jump when you change page.
+    const turn = Date.now() / (MINUTES_PER_TURN * 60_000);
+    const centreRa = (turn % 1) * 2 * Math.PI;
+    const sin0 = Math.sin(CENTRE_DECLINATION * RAD);
+    const cos0 = Math.cos(CENTRE_DECLINATION * RAD);
+    // The view can't be wider than about 230 degrees corner to corner, so very large
+    // screens stop zooming out at that point.
+    const scale = Math.max(PIXELS_PER_DEGREE, Math.hypot(width, height) / 360) / RAD;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Stereographic projection, seen from Earth: north up, east to the left.
+    stars.forEach((star, i) => {
+      const cosRa = Math.cos(star.ra - centreRa);
+      const depth = sin0 * star.sin + cos0 * star.cos * cosRa;
+      inFront[i] = depth > -0.5 ? 1 : 0;
+      const k = (2 * scale) / (1 + depth);
+      xs[i] = width / 2 - k * star.cos * Math.sin(star.ra - centreRa);
+      ys[i] = height / 2 - k * (cos0 * star.sin - sin0 * star.cos * cosRa);
+    });
+
+    ctx.strokeStyle = `rgba(${COLOUR}, ${LINE_OPACITY})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const line of lines) {
+      for (let n = 1; n < line.length; n++) {
+        const a = line[n - 1];
+        const b = line[n];
+        if (!inFront[a] || !inFront[b]) continue;
+        const dx = xs[b] - xs[a];
+        const dy = ys[b] - ys[a];
+        const length = Math.hypot(dx, dy);
+        // Stop just short of each star, as on a star chart.
+        const startGap = (stars[a].radius + 3) / length;
+        const endGap = (stars[b].radius + 3) / length;
+        if (startGap + endGap >= 1) continue;
+        ctx.moveTo(xs[a] + dx * startGap, ys[a] + dy * startGap);
+        ctx.lineTo(xs[b] - dx * endGap, ys[b] - dy * endGap);
+      }
+    }
+    ctx.stroke();
+
+    stars.forEach((star, i) => {
+      if (!shown[i] || !inFront[i] || xs[i] < -5 || xs[i] > width + 5 || ys[i] < -5 || ys[i] > height + 5) return;
+      ctx.fillStyle = `rgba(${COLOUR}, ${star.opacity})`;
+      ctx.beginPath();
+      ctx.arc(xs[i], ys[i], star.radius, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+  }
+
+  let frame = 0;
+  let last = 0;
+  function animate(now: number) {
+    frame = requestAnimationFrame(animate); // pauses by itself in hidden tabs
+    if (now - last < 40) return; // the drift is slow, so 25 frames a second is plenty
+    last = now;
+    draw();
+  }
+  function start() {
+    cancelAnimationFrame(frame);
+    if (!stillness.matches) frame = requestAnimationFrame(animate);
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  stillness.addEventListener('change', start);
+  start();
+</script>
+
+<style>
+  .starfield {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+    /* Fainter behind the text column, so reading stays comfortable. */
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(50% - 26rem),
+      rgb(0 0 0 / 0.45) calc(50% - 20rem),
+      rgb(0 0 0 / 0.45) calc(50% + 20rem),
+      #000 calc(50% + 26rem)
+    );
+  }
+  @media print {
+    .starfield { display: none; }
+  }
+</style>
