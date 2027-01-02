@@ -12,7 +12,7 @@ import { problems } from '../data/problems';
       {problems.map(({ title, url, source, description }) => (
         <li>
           <div class="heading">
-            <a href={url}>{title}</a>
+            <a href={url} target="_blank" rel="noopener">{title}</a>
             {source && <span class="muted">{source}</span>}
           </div>
           <details>

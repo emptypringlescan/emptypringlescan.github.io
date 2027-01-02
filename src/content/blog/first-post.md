@@ -14,7 +14,7 @@ I still don't have a clear idea what I want this website/blog to be, so for now 
 
 I'm not a big fan of posting on social media because it can feel a bit too in-your-face the way they push what you post to everybody, and I'm really not writing these with the intention of forcing everyone to read them. On the other hand it's also not a private journal/diary thing, I think having other people digest, critic or be influenced by these ideas is what gives them meaning. It's more of a "go ahead if you want to read my ramblings, but please don't force yourself" kind of vibe, so I probably won't go around sharing this website everywhere. Congrats if you manage to find yourself here anyways.
 
-My CSM once called me "nonconfrontational". Personally I've never consciously thought that before but I think he hit bull's eye with that one. Which is why this blog, and my thoughts, are just kind of just here, not brought before you by an algorithm or mentally assaulting you unconsented.
+My CSM once called me "nonconfrontational". Personally I've never consciously thought that before but I think he hit bull's eye with that one. Which is why this blog, and my thoughts, are just kind of here, not brought before you by an algorithm or mentally assaulting you unconsented.
 
 So, before I enlisted in NS I thought it would be cool to start a blog, but due to reasons like negative amounts of free time in BMT and being too self-conscious of my digital footprint, I never actually got to do it.
 
